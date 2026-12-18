@@ -5,6 +5,37 @@ import Feature from "../components/Feature";
 import { getHomeContent } from "../api";
 import { formatCurrency } from "../lib/planning";
 
+const FALLBACK_HOME_CONTENT = {
+  planner_preview: {
+    base_balance: 70000, base_burn: 6200, minimum_burn: 1400,
+    modes: {
+      save: { label: "Save", balance_factor: 1.2, burn_factor: 0.9, points: "8,98 40,87 72,81 104,70 136,57 168,46" },
+      balance: { label: "Balance", balance_factor: 1, burn_factor: 1, points: "8,96 40,85 72,84 104,72 136,66 168,58" },
+      adjust: { label: "Adjust", balance_factor: 0.88, burn_factor: 1.08, points: "8,97 40,90 72,89 104,82 136,77 168,72" },
+    },
+  },
+  features: [
+    { icon: "chart", title: "Cost Breakdown", text: "Understand and categorize expenses." },
+    { icon: "growth", title: "Profit Prediction", text: "Forecast revenues and profits." },
+    { icon: "cash", title: "Cash Flow Simulation", text: "Visualize your future cash flow." },
+    { icon: "cogs", title: "AI Insights", text: "Get actionable recommendations." },
+  ],
+  flow_steps: [
+    { id: 1, title: "Input Essentials", text: "Add your investment, expected sales, and monthly costs in less than a minute." },
+    { id: 2, title: "Stress-Test Scenarios", text: "Simulate seasonality, risk, and unexpected costs to avoid blind spots." },
+    { id: 3, title: "Decide With Confidence", text: "Use AI-backed recommendations and monthly visibility before spending money." },
+  ],
+  use_cases: [
+    { title: "New Cafe Launch", text: "Estimate break-even timing before signing a rental contract." },
+    { title: "Retail Expansion", text: "Compare best/worst case months before opening the second branch." },
+    { title: "Freelancer Studio", text: "Plan monthly runway and protect against unstable demand periods." },
+  ],
+  faqs: [
+    { id: 1, q: "Can I use Planora if I only have rough numbers?", a: "Yes. The simulation is designed for quick estimates first, then refinement as your numbers become clearer." },
+    { id: 2, q: "Does Planora handle risky or seasonal businesses?", a: "Yes. You can model seasonality, volatility, marketing impact, and surprise costs to mimic real-world movement." },
+    { id: 3, q: "What if my business type is not listed exactly?", a: "Choose the closest type. Planora still lets you customize all important assumptions and stress scenarios." },
+  ],
+};
 const FEATURE_ICONS = {
   chart: <FaChartPie />,
   growth: <FaArrowUp />,
@@ -32,7 +63,7 @@ export default function Home({
   const [activeFlowStep, setActiveFlowStep] = useState(1);
   const [openFaq, setOpenFaq] = useState(1);
   const [spotlight, setSpotlight] = useState({ x: 40, y: 45 });
-  const [content, setContent] = useState(null);
+  const [content, setContent] = useState(FALLBACK_HOME_CONTENT);
   const plannerPreview = content?.planner_preview;
   const plannerModes = plannerPreview?.modes ?? {};
   const activePlanner = plannerModes[plannerMode];

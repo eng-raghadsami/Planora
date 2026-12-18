@@ -73,7 +73,7 @@ export default function AIChatPanel({ aiData, results, scenarioData }) {
       return;
     }
     setActiveQ(q.id);
-    const full = q.answer();
+    const full = String(q.answer() ?? "");
     setDisplayed("");
     setTyping(true);
     let i = 0;

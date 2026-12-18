@@ -3,6 +3,12 @@ import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import { getPricingPlans } from "../api";
 
+const FALLBACK_PLANS = [
+  { title: "Free", price: "$0", amount: 0, items: ["Basic Simulations", "Limited Reports", "Email Support"], button: "Current Plan", popular: false },
+  { title: "Pro", price: "$9.99", amount: 9.99, items: ["All Features", "Advanced Reports", "Scenario Comparisons", "Priority Support"], button: "Start Pro Trial", popular: true },
+  { title: "Premium", price: "$19.99", amount: 19.99, items: ["All Pro Features", "Custom Analysis", "Dedicated Consultant", "VIP Support"], button: "Go Premium", popular: false },
+];
+
 function fmtCardNum(val) {
   const d = val.replace(/\D/g, "").slice(0, 16);
   return d.replace(/(.{4})/g, "$1 ").trim();
@@ -245,7 +251,7 @@ export default function Pricing({
   );
   const [checkout, setCheckout] = useState(null); // { title, price, amount, features }
   const [toast, setToast] = useState(null);
-  const [plans, setPlans] = useState([]);
+  const [plans, setPlans] = useState(FALLBACK_PLANS);
 
   useEffect(() => {
     let active = true;
@@ -253,7 +259,7 @@ export default function Pricing({
     getPricingPlans()
       .then((payload) => {
         if (active) {
-          setPlans(payload);
+          setPlans(Array.isArray(payload) && payload.length > 0 ? payload : FALLBACK_PLANS);
         }
       })
       .catch((err) => console.error(err));

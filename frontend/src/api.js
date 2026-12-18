@@ -1,4 +1,10 @@
-const API = import.meta.env.VITE_API_URL || "https://planora-8.onrender.com/api";
+const DEPLOYED_API = "https://planora-8.onrender.com/api";
+const configuredApi = (import.meta.env.VITE_API_URL || "").trim().replace(/\/$/, "");
+const browserHost = typeof window !== "undefined" ? window.location.hostname : "";
+const isLocalBrowser = browserHost === "localhost" || browserHost === "127.0.0.1";
+const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(`${configuredApi}/`);
+const useLocalApi = import.meta.env.VITE_USE_LOCAL_API === "true";
+const API = configuredApi && (!isLocalApi || (isLocalBrowser && useLocalApi)) ? configuredApi : DEPLOYED_API;
 const TOKEN_KEY = "planora_auth_token";
 
 export function getAuthToken() {
@@ -38,7 +44,7 @@ function getErrorMessage(payload, fallback = "Request failed") {
 }
 
 async function post(path, data, { auth = false } = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const res = await request(`${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(auth ? authHeaders() : {}) },
     body: JSON.stringify(data),
@@ -53,7 +59,7 @@ async function post(path, data, { auth = false } = {}) {
 }
 
 async function get(path, { auth = false } = {}) {
-  const res = await fetch(`${API}${path}`, {
+  const res = await request(`${path}`, {
     headers: auth ? authHeaders() : {},
   });
   const payload = await parseResponse(res);
@@ -64,6 +70,24 @@ async function get(path, { auth = false } = {}) {
 
   return payload;
 }
+
+
+async function request(path, options) {
+  try {
+    return await fetch(`${API}${path}`, options);
+  } catch (error) {
+    if (API !== DEPLOYED_API && error instanceof TypeError) {
+      try {
+        return await fetch(`${DEPLOYED_API}${path}`, options);
+      } catch {
+        throw new Error("Unable to reach the Planora server. Start Laravel locally or check the deployed API.");
+      }
+    }
+
+    throw new Error("Unable to reach the Planora server. Check your internet connection and API URL.");
+  }
+}
+
 
 export async function registerUser(data) {
   const payload = await post("/auth/register", data);
